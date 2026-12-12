@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # homelab-health: find quiet failures, tell Telegram. Config in /etc/homelab-health.env.
 set -uo pipefail
-. /etc/homelab-health.env               # TG_TOKEN TG_CHAT HEALTH_MOUNTS DISK_MAX [BACKUP_LOG]
+. /etc/homelab-health.env               # TG_TOKEN TG_CHAT HEALTH_MOUNTS DISK_MAX [DISK_SKIP] [BACKUP_LOG]
 STATE=/var/lib/homelab-health; mkdir -p "$STATE"
 REPEAT=$((6 * 3600))
 host=$(hostname)
@@ -23,6 +23,7 @@ for m in ${HEALTH_MOUNTS:-}; do mountpoint -q "$m" || problem "$m is not mounted
 # disk usage
 for m in / ${HEALTH_MOUNTS:-}; do
   mountpoint -q "$m" || [ "$m" = / ] || continue
+  case " ${DISK_SKIP:-} " in *" $m "*) continue;; esac  # still checked for being mounted, not for space
   use=$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)
   [ "${use:-0}" -le "${DISK_MAX:-90}" ] || problem "disk $m above ${DISK_MAX:-90}%"
 done

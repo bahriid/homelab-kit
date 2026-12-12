@@ -13,6 +13,7 @@ need TG_TOKEN TG_CHAT
   printf 'TG_CHAT=%q\n' "$TG_CHAT"
   printf 'HEALTH_MOUNTS=%q\n' "${HEALTH_MOUNTS:-}"
   printf 'DISK_MAX=%q\n' "${DISK_MAX:-90}"
+  printf 'DISK_SKIP=%q\n' "${DISK_SKIP:-}"
   printf 'BACKUP_LOG=%q\n' "${BACKUP_LOG:-/var/log/homelab-backup.log}"
 } > "$conf"
 

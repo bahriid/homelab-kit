@@ -7,6 +7,7 @@ asks:
   - TG_CHAT: chat id that receives alerts (send the bot a message, then open https://api.telegram.org/bot<TOKEN>/getUpdates)
   - HEALTH_MOUNTS: mount points that must be mounted, space separated, e.g. "/mnt/hdd /mnt/backup"
   - DISK_MAX: alert above this % used (default 90)
+  - DISK_SKIP: optional, mounts from HEALTH_MOUNTS to leave out of the space check (still alerted if unmounted), e.g. a media disk that is meant to run full
   - BACKUP_LOG: optional, your own backup script's log if it writes lines like "<ISO date> ok ..." (default /var/log/homelab-backup.log)
 ---
 
@@ -27,7 +28,7 @@ a container stuck "unhealthy". This module checks every 10 minutes and messages 
 | Mounts in `HEALTH_MOUNTS` | not a mount point |
 | Containers with a healthcheck | `unhealthy` |
 | Containers with `restart: unless-stopped/always` | exited |
-| Root disk and each mount | above `DISK_MAX` % |
+| Root disk and each mount not in `DISK_SKIP` | above `DISK_MAX` % |
 | `BACKUP_LOG` (if it exists) | last line not `ok`, or older than 36 h |
 
 The same alert repeats at most every 6 hours, and you get one "recovered" message when it clears.
