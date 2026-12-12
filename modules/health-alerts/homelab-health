@@ -30,7 +30,8 @@ done
 
 # containers
 while read -r name health restart status; do
-  [ "$health" = unhealthy ] && problem "container $name unhealthy"
+  # an exited one-shot (e.g. a migrate job) keeps its last health status; only running ones count
+  [ "$health" = unhealthy ] && [ "$status" = running ] && problem "container $name unhealthy"
   case "$restart" in unless-stopped|always)
     [ "$status" = exited ] && problem "container $name exited";;
   esac
